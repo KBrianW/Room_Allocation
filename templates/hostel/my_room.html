@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}My Room — ANU Hostel{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <div class="topbar-title">My Room</div>
+    <div class="topbar-sub">Your current accommodation details</div>
+  </div>
+</div>
+<div class="page-content">
+{% if allocation %}
+  <div class="two-col" style="max-width:800px;">
+    <div class="section-card">
+      <div class="section-header"><span class="section-title">Room details</span><span class="badge badge-approved">Active</span></div>
+      <div class="section-body">
+        <div style="font-size:26px;font-weight:600;margin-bottom:4px;">Room {{ allocation.room.room_number }}</div>
+        <div class="text-muted text-small mb-16">{{ allocation.room.hostel }} Hall · {{ allocation.room.get_room_type_display }}</div>
+        <div class="info-row"><span class="info-label">Hostel</span><span>{{ allocation.room.hostel }} Hall</span></div>
+        <div class="info-row"><span class="info-label">Room type</span><span>{{ allocation.room.get_room_type_display }}</span></div>
+        <div class="info-row"><span class="info-label">Price</span><span>Ksh {{ allocation.room.price|floatformat:0 }} / semester</span></div>
+        <div class="info-row"><span class="info-label">Allocated on</span><span>{{ allocation.allocated_at|date:"d M Y" }}</span></div>
+        <div class="info-row"><span class="info-label">Description</span><span style="max-width:200px;text-align:right;">{{ allocation.room.description }}</span></div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-header"><span class="section-title">Roommates</span></div>
+      <div class="section-body">
+        {% for r in roommates %}
+          <div class="roommate-card">
+            <div class="roommate-avatar">{{ r.student.user.first_name|slice:":1" }}{{ r.student.user.last_name|slice:":1" }}</div>
+            <div>
+              <div class="fw-500">{{ r.student.user.get_full_name }}</div>
+              <div class="text-muted text-small">{{ r.student.get_course_display }}</div>
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-muted text-small">No roommates assigned yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% elif profile.applications.exists %}
+  <div class="alert alert-warning">Your application is under review. You will be assigned a room once the hostel manager processes it.</div>
+{% else %}
+  <div class="alert alert-info">You have not submitted an application yet.</div>
+  <a href="{% url 'apply' %}" class="btn btn-primary btn-sm">Apply now</a>
+{% endif %}
+</div>
+{% endblock %}

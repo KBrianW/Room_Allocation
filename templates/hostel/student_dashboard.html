@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — ANU Hostel{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <div class="topbar-title">Welcome, {{ user.first_name }}</div>
+    <div class="topbar-sub">Semester 1, 2025/2026 Academic Year</div>
+  </div>
+  <a href="{% url 'profile_update' %}" class="btn btn-sm">Edit profile</a>
+</div>
+<div class="page-content">
+
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="m-label">Deposit payment</div>
+      <div class="mt-8">
+        {% if fee_record.deposit_status == 'verified' %}<span class="badge badge-approved">Verified</span>
+        {% elif fee_record.deposit_status == 'submitted' %}<span class="badge badge-warning">Awaiting verification</span>
+        {% elif fee_record.deposit_status == 'rejected' %}<span class="badge badge-danger">Rejected — resubmit</span>
+        {% else %}<span class="badge badge-regular">Not submitted</span>{% endif %}
+      </div>
+    </div>
+    <div class="metric-card">
+      <div class="m-label">Application status</div>
+      <div class="mt-8">
+        {% if allocation %}<span class="badge badge-approved">Allocated</span>
+        {% elif application %}<span class="badge badge-{{ application.status }}">{{ application.get_status_display }}</span>
+        {% else %}<span class="badge badge-regular">No application</span>{% endif %}
+      </div>
+    </div>
+    <div class="metric-card">
+      <div class="m-label">Room assigned</div>
+      <div class="m-value" style="font-size:18px;margin-top:6px;">
+        {% if allocation %}{{ allocation.room.hostel }} {{ allocation.room.room_number }}{% else %}—{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Action card -->
+  <div class="section-card mb-20">
+    <div class="section-body">
+      {% if allocation %}
+        <div class="fw-600 mb-4">You have been allocated a room</div>
+        <div class="text-muted text-small mb-16">{{ allocation.room.hostel }} Hall · Room {{ allocation.room.room_number }} · {{ allocation.room.get_room_type_display }} · Ksh {{ allocation.room.price|floatformat:0 }}/semester</div>
+        <a href="{% url 'my_room' %}" class="btn btn-primary btn-sm">View room details</a>
+      {% elif fee_record.deposit_status == 'verified' and not application %}
+        <div class="fw-600 mb-4">Deposit verified — apply for a room</div>
+        <div class="text-muted text-small mb-16">Your Ksh 2,500 deposit has been verified. Submit your room application and you will be allocated automatically.</div>
+        <a href="{% url 'apply' %}" class="btn btn-primary btn-sm">Apply now</a>
+      {% elif fee_record.deposit_status == 'submitted' %}
+        <div class="fw-600 mb-4">Payment under review</div>
+        <div class="text-muted text-small">Your reference <strong>{{ fee_record.deposit_reference }}</strong> has been submitted. You will be notified once the manager verifies it.</div>
+      {% elif fee_record.deposit_status == 'rejected' %}
+        <div class="fw-600 mb-4">Payment reference rejected</div>
+        <div class="text-muted text-small mb-16">Your reference could not be verified. Please resubmit with the correct M-Pesa or bank reference.</div>
+        <a href="{% url 'payment' %}" class="btn btn-primary btn-sm">Resubmit payment</a>
+      {% else %}
+        <div class="fw-600 mb-4">Step 1 — Submit your deposit payment</div>
+        <div class="text-muted text-small mb-16">To secure a room, first submit your Ksh 2,500 deposit reference. Once verified, you can apply for a room and it will be allocated automatically.</div>
+        <a href="{% url 'payment' %}" class="btn btn-primary btn-sm">Submit payment</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Steps indicator -->
+  <div class="section-card">
+    <div class="section-header"><span class="section-title">Your progress</span></div>
+    <div class="section-body" style="display:flex;gap:0;">
+      {% with s1=fee_record.deposit_status %}
+      <div style="flex:1;padding:12px 16px;border-right:0.5px solid #f0f0f0;text-align:center;">
+        <div style="font-size:11px;color:#999;margin-bottom:4px;">Step 1</div>
+        <div style="font-size:12px;font-weight:500;">Submit deposit</div>
+        <div class="mt-8">
+          {% if s1 == 'verified' %}<span class="badge badge-approved">Done</span>
+          {% elif s1 == 'submitted' %}<span class="badge badge-warning">Pending</span>
+          {% else %}<span class="badge badge-regular">To do</span>{% endif %}
+        </div>
+      </div>
+      <div style="flex:1;padding:12px 16px;border-right:0.5px solid #f0f0f0;text-align:center;">
+        <div style="font-size:11px;color:#999;margin-bottom:4px;">Step 2</div>
+        <div style="font-size:12px;font-weight:500;">Apply for room</div>
+        <div class="mt-8">
+          {% if allocation %}<span class="badge badge-approved">Done</span>
+          {% elif application %}<span class="badge badge-warning">{{ application.get_status_display }}</span>
+          {% else %}<span class="badge badge-regular">To do</span>{% endif %}
+        </div>
+      </div>
+      <div style="flex:1;padding:12px 16px;text-align:center;">
+        <div style="font-size:11px;color:#999;margin-bottom:4px;">Step 3</div>
+        <div style="font-size:12px;font-weight:500;">Room allocated</div>
+        <div class="mt-8">
+          {% if allocation %}<span class="badge badge-approved">Done</span>
+          {% else %}<span class="badge badge-regular">Pending</span>{% endif %}
+        </div>
+      </div>
+      {% endwith %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

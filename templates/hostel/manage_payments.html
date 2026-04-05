@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Payments — ANU Hostel{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <div class="topbar-title">Payment Verification</div>
+    <div class="topbar-sub">Review and verify student deposit submissions</div>
+  </div>
+</div>
+<div class="page-content">
+  <div class="section-card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Reg. No.</th>
+          <th>Gender</th>
+          <th>Reference</th>
+          <th>Submitted</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fee in payments %}
+        <tr>
+          <td class="fw-500">{{ fee.student.user.get_full_name }}</td>
+          <td class="text-muted text-small">{{ fee.student.registration_number }}</td>
+          <td>{{ fee.student.gender }}</td>
+          <td>
+            {% if fee.deposit_reference %}
+              <span style="font-family:monospace;font-size:12px;">{{ fee.deposit_reference }}</span>
+            {% else %}
+              <span class="text-muted text-small">—</span>
+            {% endif %}
+          </td>
+          <td class="text-muted text-small">
+            {% if fee.deposit_submitted_at %}{{ fee.deposit_submitted_at|date:"d M Y, H:i" }}{% else %}—{% endif %}
+          </td>
+          <td>
+            <span class="badge badge-{% if fee.deposit_status == 'verified' %}approved{% elif fee.deposit_status == 'submitted' %}warning{% elif fee.deposit_status == 'rejected' %}danger{% else %}regular{% endif %}">
+              {{ fee.get_deposit_status_display }}
+            </span>
+          </td>
+          <td>
+            {% if fee.deposit_status == 'submitted' %}
+              <div class="d-flex gap-8">
+                <a href="{% url 'verify_payment' fee.id 'verify' %}" class="btn btn-sm btn-success">Verify</a>
+                <a href="{% url 'verify_payment' fee.id 'reject' %}" class="btn btn-sm btn-danger">Reject</a>
+              </div>
+            {% else %}
+              <span class="text-muted text-small">
+                {% if fee.deposit_status == 'verified' %}Verified {{ fee.deposit_verified_at|date:"d M Y" }}{% else %}—{% endif %}
+              </span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-muted text-small" style="padding:20px;text-align:center;">No payment records yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

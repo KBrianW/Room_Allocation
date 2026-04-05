@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Register — ANU Hostel{% endblock %}
+{% block auth_content %}
+<div class="auth-card" style="width:460px;">
+  <div class="auth-logo">
+    <div class="brand">Create account</div>
+    <div class="uni">Africa Nazarene University · Student Portal</div>
+  </div>
+  <div class="auth-tabs">
+    <a href="{% url 'login' %}" class="auth-tab">Sign in</a>
+    <a href="{% url 'register' %}" class="auth-tab active">Register</a>
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-two-col">
+      <div class="form-group">
+        <label>First name</label>
+        {{ form.first_name }}
+        {% if form.first_name.errors %}<div class="form-error">{{ form.first_name.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label>Last name</label>
+        {{ form.last_name }}
+        {% if form.last_name.errors %}<div class="form-error">{{ form.last_name.errors.0 }}</div>{% endif %}
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Registration number</label>
+      {{ form.registration_number }}
+      <div class="form-help">{{ form.registration_number.help_text }}</div>
+      {% if form.registration_number.errors %}<div class="form-error">{{ form.registration_number.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="form-group">
+      <label>Email address</label>
+      {{ form.email }}
+      {% if form.email.errors %}<div class="form-error">{{ form.email.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="form-two-col">
+      <div class="form-group">
+        <label>Gender</label>
+        {{ form.gender }}
+        {% if form.gender.errors %}<div class="form-error">{{ form.gender.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label>Course</label>
+        {{ form.course }}
+        {% if form.course.errors %}<div class="form-error">{{ form.course.errors.0 }}</div>{% endif %}
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Phone number</label>
+      {{ form.phone }}
+      <div class="form-help">{{ form.phone.help_text }}</div>
+      {% if form.phone.errors %}<div class="form-error">{{ form.phone.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="form-group">
+      <label>Username</label>
+      {{ form.username }}
+      {% if form.username.errors %}<div class="form-error">{{ form.username.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="form-two-col">
+      <div class="form-group">
+        <label>Password</label>
+        {{ form.password1 }}
+        {% if form.password1.errors %}<div class="form-error">{{ form.password1.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label>Confirm password</label>
+        {{ form.password2 }}
+        {% if form.password2.errors %}<div class="form-error">{{ form.password2.errors.0 }}</div>{% endif %}
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-full mt-8">Create account</button>
+  </form>
+</div>
+{% endblock %}

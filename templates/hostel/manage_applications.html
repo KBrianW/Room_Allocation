@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Applications — ANU Hostel{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <div class="topbar-title">Student Applications</div>
+    <div class="topbar-sub">Review and process accommodation requests</div>
+  </div>
+</div>
+<div class="page-content">
+  <div class="section-card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Reg. No.</th>
+          <th>Gender</th>
+          <th>Course</th>
+          <th>Preferred Room</th>
+          <th>Submitted</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td class="fw-500">{{ app.student.user.get_full_name }}</td>
+          <td class="text-muted text-small">{{ app.student.registration_number }}</td>
+          <td>{{ app.student.gender }}</td>
+          <td class="text-small">{{ app.student.get_course_display }}</td>
+          <td class="text-small">{{ app.preferred_room|default:"No preference" }}</td>
+          <td class="text-muted text-small">{{ app.submitted_at|date:"d M Y" }}</td>
+          <td><span class="badge badge-{{ app.status }}">{{ app.get_status_display }}</span></td>
+          <td>
+            {% if app.status == 'pending' %}
+              <div class="d-flex gap-8">
+                <a href="{% url 'review_application' app.id 'approve' %}" class="btn btn-sm btn-success">Approve</a>
+                <a href="{% url 'review_application' app.id 'reject' %}" class="btn btn-sm btn-danger">Reject</a>
+              </div>
+            {% else %}
+              <span class="text-muted text-small">Reviewed</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-muted text-small" style="padding:20px;text-align:center;">No applications yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

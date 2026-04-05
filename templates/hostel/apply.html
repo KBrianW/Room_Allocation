@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Apply — ANU Hostel{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <div class="topbar-title">Apply for Accommodation</div>
+    <div class="topbar-sub">Submit your pre-booking application</div>
+  </div>
+</div>
+<div class="page-content">
+  <div class="section-card" style="max-width:520px;">
+    <div class="section-header"><span class="section-title">Application form</span></div>
+    <div class="section-body">
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label>Preferred room <span class="text-muted text-small">(optional)</span></label>
+          {{ form.preferred_room }}
+          {% if form.preferred_room.errors %}<div class="form-error">{{ form.preferred_room.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label>Notes or special requests</label>
+          {{ form.notes }}
+          {% if form.notes.errors %}<div class="form-error">{{ form.notes.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="d-flex gap-8 mt-16">
+          <button type="submit" class="btn btn-primary">Submit application</button>
+          <a href="{% url 'student_dashboard' %}" class="btn">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

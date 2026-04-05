@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Allocations — ANU Hostel{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <div class="topbar-title">Room Allocations</div>
+    <div class="topbar-sub">Assign approved students to rooms</div>
+  </div>
+</div>
+<div class="page-content">
+  {% if approved_students %}
+  <div class="section-card mb-20">
+    <div class="section-header"><span class="section-title">Allocate a room</span></div>
+    <div class="section-body">
+      <form method="post" action="{% url 'allocate_room' %}" class="d-flex gap-12 align-center" style="flex-wrap:wrap;">
+        {% csrf_token %}
+        <div class="form-group" style="margin:0;flex:1;min-width:200px;">
+          <label>Student (approved)</label>
+          <select name="student_id" required>
+            <option value="">— Select student —</option>
+            {% for app in approved_students %}
+              <option value="{{ app.student.id }}">{{ app.student.user.get_full_name }} ({{ app.student.gender }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;flex:1;min-width:200px;">
+          <label>Available room</label>
+          <select name="room_id" required>
+            <option value="">— Select room —</option>
+            {% for room in available_rooms %}
+              <option value="{{ room.id }}">{{ room.hostel }} Rm {{ room.room_number }} ({{ room.gender }}, {{ room.available_spaces }} space{{ room.available_spaces|pluralize }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div style="padding-top:18px;">
+          <button type="submit" class="btn btn-primary">Allocate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="section-card">
+    <div class="section-header"><span class="section-title">Active allocations</span></div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Reg. No.</th>
+          <th>Hostel</th>
+          <th>Room</th>
+          <th>Type</th>
+          <th>Gender</th>
+          <th>Allocated</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for alloc in allocations %}
+        <tr>
+          <td class="fw-500">{{ alloc.student.user.get_full_name }}</td>
+          <td class="text-muted text-small">{{ alloc.student.registration_number }}</td>
+          <td>{{ alloc.room.hostel }}</td>
+          <td class="fw-500">{{ alloc.room.room_number }}</td>
+          <td><span class="badge badge-{{ alloc.room.room_type }}">{{ alloc.room.get_room_type_display }}</span></td>
+          <td>{{ alloc.room.gender }}</td>
+          <td class="text-muted text-small">{{ alloc.allocated_at|date:"d M Y" }}</td>
+          <td>
+            <a href="{% url 'remove_allocation' alloc.id %}" class="btn btn-sm btn-danger"
+               onclick="return confirm('Remove allocation for {{ alloc.student.user.get_full_name }}?')">Remove</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-muted text-small" style="padding:20px;text-align:center;">No active allocations yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

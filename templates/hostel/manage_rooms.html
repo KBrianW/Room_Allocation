@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Manage Rooms — ANU Hostel{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <div class="topbar-title">Room Management</div>
+    <div class="topbar-sub">Add and manage hostel rooms</div>
+  </div>
+</div>
+<div class="page-content">
+  <div class="two-col-3-7">
+    <div class="section-card">
+      <div class="section-header"><span class="section-title">Add new room</span></div>
+      <div class="section-body">
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="form-group">
+              <label>{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}<div class="form-error">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-primary btn-full mt-8">Add room</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header"><span class="section-title">All rooms</span></div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Hostel</th>
+            <th>Room</th>
+            <th>Type</th>
+            <th>Price</th>
+            <th>Gender</th>
+            <th>Occupancy</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for room in rooms %}
+          <tr>
+            <td class="fw-500">{{ room.hostel }}</td>
+            <td>{{ room.room_number }}</td>
+            <td><span class="badge badge-{{ room.room_type }}">{{ room.get_room_type_display }}</span></td>
+            <td>Ksh {{ room.price|floatformat:0 }}</td>
+            <td>{{ room.gender }}</td>
+            <td class="text-muted">{{ room.current_occupancy }}/{{ room.capacity }}</td>
+            <td><span class="badge badge-{{ room.status }}">{{ room.status|capfirst }}</span></td>
+            <td>
+              <a href="{% url 'delete_room' room.id %}" class="btn btn-sm btn-danger"
+                 onclick="return confirm('Remove {{ room.hostel }} Room {{ room.room_number }}?')">Remove</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8" class="text-muted text-small" style="padding:20px;text-align:center;">No rooms added yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

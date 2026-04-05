@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Sign In — ANU Hostel{% endblock %}
+{% block auth_content %}
+<div class="auth-card">
+  <div class="auth-logo">
+    <div class="brand">Student Hostel Portal</div>
+    <div class="uni">Africa Nazarene University</div>
+  </div>
+  <div class="auth-tabs">
+    <a href="{% url 'login' %}" class="auth-tab active">Sign in</a>
+    <a href="{% url 'register' %}" class="auth-tab">Register</a>
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="form-group">
+        <label>{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<div class="form-error">{{ field.errors.0 }}</div>{% endif %}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary btn-full mt-16">Sign in</button>
+  </form>
+</div>
+{% endblock %}

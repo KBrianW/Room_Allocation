@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block title %}Reports — ANU Hostel{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <div class="topbar-title">Reports</div>
+    <div class="topbar-sub">Generated {{ generated_at|date:"d M Y, H:i" }}</div>
+  </div>
+  <button onclick="window.print()" class="btn btn-sm">Print report</button>
+</div>
+<div class="page-content">
+
+  <!-- Occupancy summary -->
+  <div class="section-card mb-20">
+    <div class="section-header"><span class="section-title">1. Hostel occupancy report</span></div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Hostel</th>
+          <th>Total Rooms</th>
+          <th>Capacity</th>
+          <th>Occupied Beds</th>
+          <th>Occupancy %</th>
+          <th>Full</th>
+          <th>Partial</th>
+          <th>Available</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in hostel_stats %}
+        <tr>
+          <td class="fw-500">{{ h.name }}</td>
+          <td>{{ h.total_rooms }}</td>
+          <td>{{ h.total_capacity }}</td>
+          <td>{{ h.total_occupied }}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="flex:1;height:6px;background:#f0f0f0;border-radius:3px;overflow:hidden;min-width:60px;">
+                <div style="height:100%;width:{{ h.occupancy_pct }}%;background:{% if h.occupancy_pct > 85 %}#e24b4a{% elif h.occupancy_pct > 50 %}#ef9f27{% else %}#639922{% endif %};border-radius:3px;"></div>
+              </div>
+              <span class="text-small">{{ h.occupancy_pct }}%</span>
+            </div>
+          </td>
+          <td><span class="badge badge-full">{{ h.full }}</span></td>
+          <td><span class="badge badge-partial">{{ h.partial }}</span></td>
+          <td><span class="badge badge-available">{{ h.available }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Payment summary -->
+  <div class="section-card mb-20">
+    <div class="section-header"><span class="section-title">2. Deposit payment status report</span></div>
+    <div class="section-body">
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="m-label">Unpaid</div>
+          <div class="m-value" style="color:#999;">{{ payment_summary.unpaid }}</div>
+          <div class="m-sub">No payment submitted</div>
+        </div>
+        <div class="metric-card">
+          <div class="m-label">Submitted</div>
+          <div class="m-value" style="color:#856404;">{{ payment_summary.submitted }}</div>
+          <div class="m-sub">Awaiting verification</div>
+        </div>
+        <div class="metric-card">
+          <div class="m-label">Verified</div>
+          <div class="m-value" style="color:#0a5936;">{{ payment_summary.verified }}</div>
+          <div class="m-sub">Payment confirmed</div>
+        </div>
+        <div class="metric-card">
+          <div class="m-label">Rejected</div>
+          <div class="m-value" style="color:#842029;">{{ payment_summary.rejected }}</div>
+          <div class="m-sub">Reference invalid</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application summary -->
+  <div class="section-card mb-20">
+    <div class="section-header"><span class="section-title">3. Application status report</span></div>
+    <div class="section-body">
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="m-label">Pending</div>
+          <div class="m-value" style="color:#856404;">{{ app_summary.pending }}</div>
+        </div>
+        <div class="metric-card">
+          <div class="m-label">Approved</div>
+          <div class="m-value" style="color:#0a5936;">{{ app_summary.approved }}</div>
+        </div>
+        <div class="metric-card">
+          <div class="m-label">Rejected</div>
+          <div class="m-value" style="color:#842029;">{{ app_summary.rejected }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full allocation list -->
+  <div class="section-card">
+    <div class="section-header"><span class="section-title">4. Active room allocations report</span></div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Reg. No.</th>
+          <th>Course</th>
+          <th>Gender</th>
+          <th>Hostel</th>
+          <th>Room</th>
+          <th>Type</th>
+          <th>Semester Fee</th>
+          <th>Allocated</th>
+          <th>Method</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in allocations %}
+        <tr>
+          <td class="fw-500">{{ a.student.user.get_full_name }}</td>
+          <td class="text-muted text-small">{{ a.student.registration_number }}</td>
+          <td class="text-small">{{ a.student.get_course_display }}</td>
+          <td>{{ a.student.gender }}</td>
+          <td>{{ a.room.hostel }}</td>
+          <td class="fw-500">{{ a.room.room_number }}</td>
+          <td><span class="badge badge-{{ a.room.room_type }}">{{ a.room.get_room_type_display }}</span></td>
+          <td class="text-small">Ksh {{ a.room.price|floatformat:0 }}</td>
+          <td class="text-muted text-small">{{ a.allocated_at|date:"d M Y" }}</td>
+          <td>
+            {% if a.auto_allocated %}
+              <span class="badge badge-info" style="font-size:10px;">Auto</span>
+            {% else %}
+              <span class="badge badge-regular" style="font-size:10px;">Manual</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="10" class="text-muted text-small" style="padding:20px;text-align:center;">No active allocations.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}

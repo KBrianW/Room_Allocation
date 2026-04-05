@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — ANU Hostel{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <div class="topbar-title">Dashboard</div>
+    <div class="topbar-sub">Semester 1, 2025/2026 Academic Year</div>
+  </div>
+  <div class="d-flex gap-8">
+    <a href="{% url 'reports' %}" class="btn btn-sm">View reports</a>
+    <a href="{% url 'manage_rooms' %}" class="btn btn-primary btn-sm">+ Add Room</a>
+  </div>
+</div>
+<div class="page-content">
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="m-label">Total rooms</div>
+      <div class="m-value">{{ total_rooms }}</div>
+    </div>
+    <div class="metric-card">
+      <div class="m-label">Fully occupied</div>
+      <div class="m-value" style="color:#0a5936;">{{ full_rooms }}</div>
+    </div>
+    <div class="metric-card">
+      <div class="m-label">Available</div>
+      <div class="m-value" style="color:#1a6fa8;">{{ available_rooms }}</div>
+    </div>
+    <div class="metric-card">
+      <div class="m-label">Pending applications</div>
+      <div class="m-value" style="color:#856404;">{{ pending_apps }}</div>
+      {% if pending_apps %}<div class="m-sub"><a href="{% url 'manage_applications' %}" style="color:#856404;">Review now</a></div>{% endif %}
+    </div>
+    <div class="metric-card">
+      <div class="m-label">Pending payments</div>
+      <div class="m-value" style="color:#856404;">{{ pending_payments }}</div>
+      {% if pending_payments %}<div class="m-sub"><a href="{% url 'manage_payments' %}" style="color:#856404;">Verify now</a></div>{% endif %}
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="section-card">
+      <div class="section-header"><span class="section-title">Room occupancy overview</span></div>
+      <div class="section-body">
+        <div class="occ-mini-grid">
+          {% for room in rooms %}
+          <div class="occ-mini-card {{ room.status }}">
+            <div class="occ-num">{{ room.hostel|slice:":3" }} {{ room.room_number }}</div>
+            <div class="occ-sub">{{ room.current_occupancy }}/{{ room.capacity }}</div>
+            <span class="badge badge-{{ room.status }}" style="margin-top:4px;font-size:10px;">{{ room.status }}</span>
+          </div>
+          {% empty %}
+            <p class="text-muted text-small">No rooms yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-header"><span class="section-title">Recent allocations</span></div>
+      <div class="section-body" style="padding:0;">
+        {% for a in recent_allocations %}
+          <div class="info-row" style="padding:12px 20px;">
+            <div>
+              <div class="fw-500 text-small">{{ a.student.user.get_full_name }}</div>
+              <div class="text-muted" style="font-size:11px;">{{ a.student.registration_number }}</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="text-small">{{ a.room.hostel }} Rm {{ a.room.room_number }}</div>
+              {% if a.auto_allocated %}<span class="badge badge-info" style="font-size:10px;">Auto</span>{% endif %}
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-muted text-small" style="padding:16px 20px;">No allocations yet.</p>
+        {% endfor %}
+        <div style="padding:12px 20px;border-top:0.5px solid #f0f0f0;">
+          <a href="{% url 'manage_allocations' %}" class="btn btn-sm">View all allocations</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

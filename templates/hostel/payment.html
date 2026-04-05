@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Payment — ANU Hostel{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <div class="topbar-title">Deposit Payment</div>
+    <div class="topbar-sub">Submit your Ksh 2,500 deposit reference to secure your room</div>
+  </div>
+</div>
+<div class="page-content">
+  <div class="two-col" style="max-width:800px;">
+    <div class="section-card">
+      <div class="section-header"><span class="section-title">Payment instructions</span></div>
+      <div class="section-body">
+        <div class="info-row"><span class="info-label">Amount</span><span class="fw-600">Ksh 2,500</span></div>
+        <div class="info-row"><span class="info-label">Payment method</span><span>M-Pesa or bank transfer</span></div>
+        <div class="info-row"><span class="info-label">Paybill / Account</span><span class="fw-600">ANU Hostel Account</span></div>
+        <div class="info-row"><span class="info-label">Account name</span><span>Africa Nazarene University</span></div>
+        <div style="margin-top:16px;" class="alert alert-info">
+          After making payment, enter your M-Pesa confirmation code or bank reference number below. The hostel manager will verify it and your room will be allocated automatically.
+        </div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-header"><span class="section-title">Submit reference</span></div>
+      <div class="section-body">
+        {% if fee_record.deposit_status == 'submitted' %}
+          <div class="alert alert-warning">
+            <div class="fw-500 mb-4">Reference submitted</div>
+            Your reference <strong>{{ fee_record.deposit_reference }}</strong> is awaiting verification by the hostel manager.
+          </div>
+        {% elif fee_record.deposit_status == 'rejected' %}
+          <div class="alert alert-danger mb-16">Your previous reference was rejected. Please resubmit with the correct reference.</div>
+          <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+              <label>{{ form.deposit_reference.label }}</label>
+              {{ form.deposit_reference }}
+              {% if form.deposit_reference.errors %}<div class="form-error">{{ form.deposit_reference.errors.0 }}</div>{% endif %}
+            </div>
+            <button type="submit" class="btn btn-primary btn-full mt-8">Submit reference</button>
+          </form>
+        {% else %}
+          <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+              <label>{{ form.deposit_reference.label }}</label>
+              {{ form.deposit_reference }}
+              {% if form.deposit_reference.errors %}<div class="form-error">{{ form.deposit_reference.errors.0 }}</div>{% endif %}
+            </div>
+            <button type="submit" class="btn btn-primary btn-full mt-8">Submit reference</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
