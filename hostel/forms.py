@@ -20,7 +20,6 @@ class StudentRegistrationForm(UserCreationForm):
     email = forms.EmailField()
     registration_number = forms.CharField(max_length=20, help_text='e.g. ANU/2024/0041')
     gender = forms.ChoiceField(choices=[('', '— Select gender —'), ('Male', 'Male'), ('Female', 'Female')])
-    course = forms.ChoiceField(choices=[('', '— Select course —')] + StudentProfile.COURSE_CHOICES)
     phone = forms.CharField(
         max_length=15,
         validators=[validate_kenyan_phone],
@@ -42,7 +41,6 @@ class StudentRegistrationForm(UserCreationForm):
                 user=user,
                 registration_number=self.cleaned_data['registration_number'],
                 gender=self.cleaned_data['gender'],
-                course=self.cleaned_data['course'],
                 phone=self.cleaned_data['phone'],
             )
             FeeRecord.objects.create(student=profile)

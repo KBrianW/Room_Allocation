@@ -4,23 +4,10 @@ from django.contrib.auth.models import User
 
 class StudentProfile(models.Model):
     GENDER_CHOICES = [('Male', 'Male'), ('Female', 'Female')]
-    COURSE_CHOICES = [
-        ('BBIT', 'Bachelor of Business and Information Technology'),
-        ('CS', 'Bachelor of Computer Science'),
-        ('LAW', 'Bachelor of Laws'),
-        ('PROC', 'Bachelor of Procurement'),
-        ('IBM', 'International Business Management'),
-        ('PEACE', 'Peace and Conflict Studies'),
-        ('JOUR', 'Bachelor of Journalism'),
-        ('THEO', 'Bachelor of Theology'),
-        ('CRIM', 'Bachelor of Criminology'),
-        ('PSY', 'Bachelor of Psychology'),
-    ]
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
     registration_number = models.CharField(max_length=20, unique=True)
     gender = models.CharField(max_length=6, choices=GENDER_CHOICES)
-    course = models.CharField(max_length=10, choices=COURSE_CHOICES)
     phone = models.CharField(max_length=15)
 
     def __str__(self):

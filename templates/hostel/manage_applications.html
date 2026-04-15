@@ -15,7 +15,6 @@
           <th>Student</th>
           <th>Reg. No.</th>
           <th>Gender</th>
-          <th>Course</th>
           <th>Preferred Room</th>
           <th>Submitted</th>
           <th>Status</th>
@@ -28,7 +27,6 @@
           <td class="fw-500">{{ app.student.user.get_full_name }}</td>
           <td class="text-muted text-small">{{ app.student.registration_number }}</td>
           <td>{{ app.student.gender }}</td>
-          <td class="text-small">{{ app.student.get_course_display }}</td>
           <td class="text-small">{{ app.preferred_room|default:"No preference" }}</td>
           <td class="text-muted text-small">{{ app.submitted_at|date:"d M Y" }}</td>
           <td><span class="badge badge-{{ app.status }}">{{ app.get_status_display }}</span></td>

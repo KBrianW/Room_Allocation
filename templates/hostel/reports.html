@@ -10,49 +10,116 @@
 </div>
 <div class="page-content">
 
-  <!-- Occupancy summary -->
+  <!-- Report 1: Revenue and Utilization -->
   <div class="section-card mb-20">
-    <div class="section-header"><span class="section-title">1. Hostel occupancy report</span></div>
+    <div class="section-header">
+      <span class="section-title">1. Room Utilization and Revenue Report</span>
+      <span class="text-muted text-small">Supports decisions on pricing, renovation, and hostel management</span>
+    </div>
     <table class="data-table">
       <thead>
         <tr>
           <th>Hostel</th>
           <th>Total Rooms</th>
-          <th>Capacity</th>
-          <th>Occupied Beds</th>
+          <th>Occupied</th>
+          <th>Vacant</th>
           <th>Occupancy %</th>
-          <th>Full</th>
-          <th>Partial</th>
-          <th>Available</th>
+          <th>Expected Revenue (Ksh)</th>
+          <th>Actual Revenue (Ksh)</th>
+          <th>Revenue Lost (Ksh)</th>
         </tr>
       </thead>
       <tbody>
-        {% for h in hostel_stats %}
+        {% for h in hostel_revenue %}
         <tr>
           <td class="fw-500">{{ h.name }}</td>
           <td>{{ h.total_rooms }}</td>
-          <td>{{ h.total_capacity }}</td>
-          <td>{{ h.total_occupied }}</td>
+          <td>{{ h.occupied_rooms }}</td>
+          <td>
+            <span style="color:{% if h.vacant_rooms > 5 %}#e24b4a{% else %}#111{% endif %};">
+              {{ h.vacant_rooms }}
+            </span>
+          </td>
           <td>
             <div style="display:flex;align-items:center;gap:8px;">
-              <div style="flex:1;height:6px;background:#f0f0f0;border-radius:3px;overflow:hidden;min-width:60px;">
-                <div style="height:100%;width:{{ h.occupancy_pct }}%;background:{% if h.occupancy_pct > 85 %}#e24b4a{% elif h.occupancy_pct > 50 %}#ef9f27{% else %}#639922{% endif %};border-radius:3px;"></div>
+              <div style="flex:1;height:6px;background:#f0f0f0;border-radius:3px;overflow:hidden;min-width:50px;">
+                <div style="height:100%;width:{{ h.occupancy_pct }}%;background:{% if h.occupancy_pct < 50 %}#e24b4a{% elif h.occupancy_pct < 80 %}#ef9f27{% else %}#639922{% endif %};border-radius:3px;"></div>
               </div>
               <span class="text-small">{{ h.occupancy_pct }}%</span>
             </div>
           </td>
-          <td><span class="badge badge-full">{{ h.full }}</span></td>
-          <td><span class="badge badge-partial">{{ h.partial }}</span></td>
-          <td><span class="badge badge-available">{{ h.available }}</span></td>
+          <td>{{ h.expected_revenue|floatformat:0 }}</td>
+          <td style="color:#0a5936;font-weight:500;">{{ h.actual_revenue|floatformat:0 }}</td>
+          <td style="color:#e24b4a;font-weight:500;">{{ h.lost_revenue|floatformat:0 }}</td>
+        </tr>
+        {% endfor %}
+        <!-- Totals row -->
+        <tr style="background:#f5f5f3;font-weight:600;border-top:2px solid #ddd;">
+          <td>{{ totals.name }}</td>
+          <td>{{ totals.total_rooms }}</td>
+          <td>{{ totals.occupied_rooms }}</td>
+          <td>{{ totals.vacant_rooms }}</td>
+          <td>{{ totals.occupancy_pct }}%</td>
+          <td>{{ totals.expected_revenue|floatformat:0 }}</td>
+          <td style="color:#0a5936;">{{ totals.actual_revenue|floatformat:0 }}</td>
+          <td style="color:#e24b4a;">{{ totals.lost_revenue|floatformat:0 }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="padding:12px 20px;font-size:12px;color:#999;border-top:0.5px solid #f0f0f0;">
+      Revenue Lost = rooms that are vacant × price per room. High vacancy may indicate facility, pricing, or awareness issues requiring management attention.
+    </div>
+  </div>
+
+  <!-- Report 2: Vacant Rooms -->
+  <div class="section-card mb-20">
+    <div class="section-header">
+      <span class="section-title">2. Vacant Room Pattern Report</span>
+      <span class="text-muted text-small">Identifies rooms with zero occupancy for investigation</span>
+    </div>
+    {% if vacant_rooms %}
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Hostel</th>
+          <th>Room No.</th>
+          <th>Type</th>
+          <th>Gender</th>
+          <th>Capacity</th>
+          <th>Price (Ksh/sem)</th>
+          <th>Revenue Lost This Semester (Ksh)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for room in vacant_rooms %}
+        <tr>
+          <td class="fw-500">{{ room.hostel }}</td>
+          <td>{{ room.room_number }}</td>
+          <td><span class="badge badge-{{ room.room_type }}">{{ room.get_room_type_display }}</span></td>
+          <td>{{ room.gender }}</td>
+          <td>{{ room.capacity }}</td>
+          <td>{{ room.price|floatformat:0 }}</td>
+          <td style="color:#e24b4a;font-weight:500;">{{ room.price|floatformat:0 }}</td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
+    <div style="padding:12px 20px;font-size:12px;color:#999;border-top:0.5px solid #f0f0f0;">
+      These rooms have had zero occupancy this semester. Management should investigate possible causes — facilities condition, pricing, accessibility, or awareness among students.
+    </div>
+    {% else %}
+    <div style="padding:20px;text-align:center;" class="text-muted text-small">
+      No vacant rooms — all rooms have at least one occupant this semester.
+    </div>
+    {% endif %}
   </div>
 
   <!-- Payment summary -->
   <div class="section-card mb-20">
-    <div class="section-header"><span class="section-title">2. Deposit payment status report</span></div>
+    <div class="section-header">
+      <span class="section-title">3. Deposit Payment Status Report</span>
+      <span class="text-muted text-small">Finance overview of student deposit submissions</span>
+    </div>
     <div class="section-body">
       <div class="metrics-grid">
         <div class="metric-card">
@@ -68,7 +135,7 @@
         <div class="metric-card">
           <div class="m-label">Verified</div>
           <div class="m-value" style="color:#0a5936;">{{ payment_summary.verified }}</div>
-          <div class="m-sub">Payment confirmed</div>
+          <div class="m-sub">Deposit confirmed</div>
         </div>
         <div class="metric-card">
           <div class="m-label">Rejected</div>
@@ -79,41 +146,22 @@
     </div>
   </div>
 
-  <!-- Application summary -->
-  <div class="section-card mb-20">
-    <div class="section-header"><span class="section-title">3. Application status report</span></div>
-    <div class="section-body">
-      <div class="metrics-grid">
-        <div class="metric-card">
-          <div class="m-label">Pending</div>
-          <div class="m-value" style="color:#856404;">{{ app_summary.pending }}</div>
-        </div>
-        <div class="metric-card">
-          <div class="m-label">Approved</div>
-          <div class="m-value" style="color:#0a5936;">{{ app_summary.approved }}</div>
-        </div>
-        <div class="metric-card">
-          <div class="m-label">Rejected</div>
-          <div class="m-value" style="color:#842029;">{{ app_summary.rejected }}</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Full allocation list -->
+  <!-- Report 3: Active allocations -->
   <div class="section-card">
-    <div class="section-header"><span class="section-title">4. Active room allocations report</span></div>
+    <div class="section-header">
+      <span class="section-title">4. Active Room Allocations Report</span>
+      <span class="text-muted text-small">Official record of all current student-room assignments</span>
+    </div>
     <table class="data-table">
       <thead>
         <tr>
           <th>Student</th>
           <th>Reg. No.</th>
-          <th>Course</th>
           <th>Gender</th>
           <th>Hostel</th>
           <th>Room</th>
           <th>Type</th>
-          <th>Semester Fee</th>
+          <th>Semester Fee (Ksh)</th>
           <th>Allocated</th>
           <th>Method</th>
         </tr>
@@ -123,12 +171,11 @@
         <tr>
           <td class="fw-500">{{ a.student.user.get_full_name }}</td>
           <td class="text-muted text-small">{{ a.student.registration_number }}</td>
-          <td class="text-small">{{ a.student.get_course_display }}</td>
           <td>{{ a.student.gender }}</td>
           <td>{{ a.room.hostel }}</td>
           <td class="fw-500">{{ a.room.room_number }}</td>
           <td><span class="badge badge-{{ a.room.room_type }}">{{ a.room.get_room_type_display }}</span></td>
-          <td class="text-small">Ksh {{ a.room.price|floatformat:0 }}</td>
+          <td>{{ a.room.price|floatformat:0 }}</td>
           <td class="text-muted text-small">{{ a.allocated_at|date:"d M Y" }}</td>
           <td>
             {% if a.auto_allocated %}
@@ -139,7 +186,7 @@
           </td>
         </tr>
         {% empty %}
-        <tr><td colspan="10" class="text-muted text-small" style="padding:20px;text-align:center;">No active allocations.</td></tr>
+        <tr><td colspan="9" class="text-muted text-small" style="padding:20px;text-align:center;">No active allocations.</td></tr>
         {% endfor %}
       </tbody>
     </table>

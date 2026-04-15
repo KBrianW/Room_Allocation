@@ -95,8 +95,40 @@ def student_dashboard(request):
 def browse_rooms(request):
     profile = get_profile(request.user)
     rooms = Room.objects.filter(gender=profile.gender, is_active=True)
-    return render(request, 'hostel/browse_rooms.html', {'rooms': rooms, 'profile': profile})
 
+    # Filter by hostel
+    hostel_filter = request.GET.get('hostel', '')
+    if hostel_filter:
+        rooms = rooms.filter(hostel=hostel_filter)
+
+    # Filter by room type
+    type_filter = request.GET.get('room_type', '')
+    if type_filter:
+        rooms = rooms.filter(room_type=type_filter)
+
+    # Filter by status
+    status_filter = request.GET.get('status', '')
+    if status_filter == 'available':
+        rooms = [r for r in rooms if r.status == 'available']
+    elif status_filter == 'partial':
+        rooms = [r for r in rooms if r.status == 'partial']
+    elif status_filter == 'full':
+        rooms = [r for r in rooms if r.status == 'full']
+
+    # Get hostels relevant to student gender for filter dropdown
+    if profile.gender == 'Male':
+        hostels = [('Zanner', 'Zanner Hall'), ('Johnson', 'Johnson Hall'), ('Cashman', 'Cashman Hall')]
+    else:
+        hostels = [('Crawford', 'Crawford Hall')]
+
+    return render(request, 'hostel/browse_rooms.html', {
+        'rooms': rooms,
+        'profile': profile,
+        'hostels': hostels,
+        'hostel_filter': hostel_filter,
+        'type_filter': type_filter,
+        'status_filter': status_filter,
+    })
 
 @login_required
 def apply_view(request):
@@ -111,6 +143,19 @@ def apply_view(request):
         messages.info(request, 'You already have a pending application.')
         return redirect('student_dashboard')
 
+    # Pre-select room if coming from browse rooms
+    preselected_room = None
+    room_id = request.GET.get('room')
+    if room_id:
+        try:
+            preselected_room = Room.objects.get(
+                id=room_id,
+                gender=profile.gender,
+                is_active=True
+            )
+        except Room.DoesNotExist:
+            pass
+
     if request.method == 'POST':
         form = ApplicationForm(profile.gender, request.POST)
         if form.is_valid():
@@ -120,14 +165,18 @@ def apply_view(request):
             messages.success(request, f'Application submitted. Reference: APP-{application.id:04d}')
             return redirect('student_dashboard')
     else:
-        form = ApplicationForm(profile.gender)
+        # Pass initial data so the preferred room is already selected
+        initial = {}
+        if preselected_room:
+            initial['preferred_room'] = preselected_room
+        form = ApplicationForm(profile.gender, initial=initial)
 
     return render(request, 'hostel/apply.html', {
         'form': form,
         'profile': profile,
         'fee_record': fee_record,
+        'preselected_room': preselected_room,
     })
-
 
 @login_required
 def my_room_view(request):
@@ -441,36 +490,72 @@ def remove_allocation(request, alloc_id):
 @login_required
 @user_passes_test(is_manager)
 def reports_view(request):
-    """
-    Generates three reports for the manager:
-    1. Occupancy report — per hostel and room type breakdown
-    2. Allocation report — all active allocations
-    3. Payment status report — deposit verification summary
-    """
-    # Occupancy per hostel
-    hostel_stats = []
+    from django.utils import timezone
+
+    # ── Report 1: Room Utilization and Revenue ─────────────────────
+    hostel_revenue = []
     for hostel_code, hostel_name in Room.HOSTEL_CHOICES:
         rooms = Room.objects.filter(hostel=hostel_code, is_active=True)
-        total_rooms = rooms.count()
-        if total_rooms == 0:
+        if not rooms.exists():
             continue
+        total_rooms = rooms.count()
+        occupied_rooms = sum(1 for r in rooms if r.current_occupancy > 0)
+        vacant_rooms = total_rooms - occupied_rooms
+        full_rooms = sum(1 for r in rooms if r.status == 'full')
         total_capacity = sum(r.capacity for r in rooms)
         total_occupied = sum(r.current_occupancy for r in rooms)
-        full = sum(1 for r in rooms if r.status == 'full')
-        partial = sum(1 for r in rooms if r.status == 'partial')
-        available = sum(1 for r in rooms if r.status == 'available')
-        hostel_stats.append({
+        occupancy_pct = round((total_occupied / total_capacity * 100) if total_capacity else 0)
+
+        # Revenue calculation
+        expected_revenue = sum(r.price * r.capacity for r in rooms)
+        actual_revenue = sum(r.price * r.current_occupancy for r in rooms)
+        lost_revenue = expected_revenue - actual_revenue
+
+        hostel_revenue.append({
             'name': hostel_name,
             'total_rooms': total_rooms,
+            'occupied_rooms': occupied_rooms,
+            'vacant_rooms': vacant_rooms,
+            'full_rooms': full_rooms,
             'total_capacity': total_capacity,
             'total_occupied': total_occupied,
-            'occupancy_pct': round((total_occupied / total_capacity * 100) if total_capacity else 0),
-            'full': full,
-            'partial': partial,
-            'available': available,
+            'occupancy_pct': occupancy_pct,
+            'expected_revenue': expected_revenue,
+            'actual_revenue': actual_revenue,
+            'lost_revenue': lost_revenue,
         })
 
-    # Payment summary
+    # Totals row
+    totals = {
+        'name': 'TOTAL',
+        'total_rooms': sum(h['total_rooms'] for h in hostel_revenue),
+        'occupied_rooms': sum(h['occupied_rooms'] for h in hostel_revenue),
+        'vacant_rooms': sum(h['vacant_rooms'] for h in hostel_revenue),
+        'total_capacity': sum(h['total_capacity'] for h in hostel_revenue),
+        'total_occupied': sum(h['total_occupied'] for h in hostel_revenue),
+        'expected_revenue': sum(h['expected_revenue'] for h in hostel_revenue),
+        'actual_revenue': sum(h['actual_revenue'] for h in hostel_revenue),
+        'lost_revenue': sum(h['lost_revenue'] for h in hostel_revenue),
+        'occupancy_pct': round(
+            sum(h['total_occupied'] for h in hostel_revenue) /
+            sum(h['total_capacity'] for h in hostel_revenue) * 100
+        ) if sum(h['total_capacity'] for h in hostel_revenue) > 0 else 0
+    }
+
+    # ── Report 2: Vacant rooms pattern ────────────────────────────
+    vacant_rooms = [
+        r for r in Room.objects.filter(is_active=True)
+        if r.current_occupancy == 0
+    ]
+
+    # ── Report 3: Active allocations ──────────────────────────────
+    allocations = Allocation.objects.filter(
+        is_active=True
+    ).select_related('student__user', 'room').order_by(
+        'room__hostel', 'room__room_number'
+    )
+
+    # ── Payment summary ────────────────────────────────────────────
     payment_summary = {
         'unpaid': FeeRecord.objects.filter(deposit_status='unpaid').count(),
         'submitted': FeeRecord.objects.filter(deposit_status='submitted').count(),
@@ -478,22 +563,11 @@ def reports_view(request):
         'rejected': FeeRecord.objects.filter(deposit_status='rejected').count(),
     }
 
-    # All active allocations
-    allocations = Allocation.objects.filter(is_active=True).select_related(
-        'student__user', 'room'
-    ).order_by('room__hostel', 'room__room_number')
-
-    # Application summary
-    app_summary = {
-        'pending': Application.objects.filter(status='pending').count(),
-        'approved': Application.objects.filter(status='approved').count(),
-        'rejected': Application.objects.filter(status='rejected').count(),
-    }
-
     return render(request, 'hostel/reports.html', {
-        'hostel_stats': hostel_stats,
-        'payment_summary': payment_summary,
+        'hostel_revenue': hostel_revenue,
+        'totals': totals,
+        'vacant_rooms': vacant_rooms,
         'allocations': allocations,
-        'app_summary': app_summary,
+        'payment_summary': payment_summary,
         'generated_at': timezone.now(),
     })

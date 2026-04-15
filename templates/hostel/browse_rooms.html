@@ -8,12 +8,52 @@
   </div>
 </div>
 <div class="page-content">
+
+  <!-- Filter bar -->
+  <form method="get" action="{% url 'browse_rooms' %}">
+    <div class="section-card mb-16" style="padding:14px 20px;">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+        <div class="form-group" style="margin:0;min-width:160px;">
+          <label class="form-label">Hostel</label>
+          <select name="hostel" onchange="this.form.submit()">
+            <option value="">All hostels</option>
+            {% for code, name in hostels %}
+              <option value="{{ code }}" {% if hostel_filter == code %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;min-width:160px;">
+          <label class="form-label">Room type</label>
+          <select name="room_type" onchange="this.form.submit()">
+            <option value="">All types</option>
+            <option value="regular" {% if type_filter == 'regular' %}selected{% endif %}>Regular</option>
+            <option value="ensuite" {% if type_filter == 'ensuite' %}selected{% endif %}>Ensuite</option>
+            <option value="ensuite_type1" {% if type_filter == 'ensuite_type1' %}selected{% endif %}>Ensuite Type 1</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;min-width:160px;">
+          <label class="form-label">Availability</label>
+          <select name="status" onchange="this.form.submit()">
+            <option value="">All rooms</option>
+            <option value="available" {% if status_filter == 'available' %}selected{% endif %}>Available</option>
+            <option value="partial" {% if status_filter == 'partial' %}selected{% endif %}>Partially occupied</option>
+            <option value="full" {% if status_filter == 'full' %}selected{% endif %}>Full</option>
+          </select>
+        </div>
+        {% if hostel_filter or type_filter or status_filter %}
+          <a href="{% url 'browse_rooms' %}" class="btn btn-sm" style="margin-bottom:1px;">Clear filters</a>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+
+  <!-- Room grid -->
   <div class="room-grid">
     {% for room in rooms %}
-    <div class="room-card">
+    <div class="room-card {% if room.status == 'full' %}opacity-50{% endif %}">
       <div class="room-name">{{ room.hostel }} — Room {{ room.room_number }}</div>
       <div class="room-meta">{{ room.get_room_type_display }} · {{ room.gender }}</div>
-      <div class="room-price">Ksh {{ room.price|floatformat:0 }}</div>
+      <div class="room-price">Ksh {{ room.price|floatformat:0 }} / semester</div>
       <div style="font-size:12px;color:#777;margin-bottom:10px;">{{ room.description }}</div>
       <div class="d-flex gap-8 align-center">
         <span class="badge badge-{{ room.status }}">{{ room.status|capfirst }}</span>
@@ -24,10 +64,12 @@
       </div>
       {% if room.available_spaces > 0 %}
         <a href="{% url 'apply' %}?room={{ room.id }}" class="btn btn-sm btn-success mt-8" style="width:100%;justify-content:center;">Apply for this room</a>
+      {% else %}
+        <div class="btn btn-sm mt-8" style="width:100%;justify-content:center;opacity:0.45;cursor:default;background:#f8d7da;color:#842029;border-color:#f8d7da;">Room is full</div>
       {% endif %}
     </div>
     {% empty %}
-      <p class="text-muted">No rooms available for your gender at this time.</p>
+      <p class="text-muted" style="padding:20px;">No rooms match your current filters.</p>
     {% endfor %}
   </div>
 </div>

@@ -652,3 +652,5 @@ body {
     size: A4 landscape;
   }
 }
+.opacity-50 { opacity: 0.6; }
+.mb-16 { margin-bottom: 16px; }

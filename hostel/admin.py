@@ -4,7 +4,7 @@ from .models import StudentProfile, Room, Application, Allocation, FeeRecord, No
 
 @admin.register(StudentProfile)
 class StudentProfileAdmin(admin.ModelAdmin):
-    list_display = ['registration_number', 'user', 'gender', 'course', 'phone']
+    list_display = ['registration_number', 'user', 'gender', 'phone']
     search_fields = ['registration_number', 'user__first_name', 'user__last_name']
 
 
